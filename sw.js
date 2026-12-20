@@ -1,6 +1,6 @@
 // Mode hors ligne : la page et ses fichiers sont gardes en cache.
 // Changer VERSION a chaque mise a jour du jeu pour que les telephones la recuperent.
-const VERSION = "hangugame-v3";
+const VERSION = "hangugame-v4";
 const FILES = ["./", "index.html", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "favicon.png"];
 
 self.addEventListener("install", e => {
@@ -24,6 +24,8 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("index.html")));
     return;
   }
+  // Sons : pas de cache ici (Safari les lit par morceaux, ce qu'un cache simple casse)
+  if (url.origin === location.origin && url.pathname.includes("/audio/")) return;
   // Polices Google et fichiers du site : cache d'abord, puis reseau
   if (url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
