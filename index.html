@@ -548,6 +548,15 @@ $("importFile").addEventListener("change",async e=>{
     st.resetAt=0;saveSt();const n=merge(d.sessions);saveLocal();ioMsg("imported",false,Math.max(0,n));
   }catch(err){ioMsg("importBad",true)}
 });
+// iOS : en mode silencieux, la voix est coupee. Une piste audio muette jouee en boucle
+// fait passer la page en audio "lecture" (comme une video), et la voix passe alors.
+const keep=(()=>{const n=8000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,x)=>{for(let i=0;i<4;i++)v.setUint8(o+i,x.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);
+  new Uint8Array(b,44).fill(128);const a=new Audio(URL.createObjectURL(new Blob([b],{type:"audio/wav"})));a.loop=true;a.setAttribute("playsinline","");return a})();
+function audioOn(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}if(keep.paused)keep.play().catch(()=>{})}
+document.addEventListener("pointerdown",audioOn,true);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)keep.pause()});
 // Demande a iOS de ne pas effacer le stockage, et mode hors ligne
 try{navigator.storage?.persist?.()}catch(e){}
 if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
