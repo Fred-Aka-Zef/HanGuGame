@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffd84d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="HanGuGame">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>HanGuGame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6d6,#231b14);--ink:light-dark(#3b2a1a,#fff1d0);--brown:#3b2a1a;--yel:#ffd84d;--card:light-dark(#fff,#33281e);--line:light-dark(#3b2a1a,#8a7658);--mut:light-dark(#8a6f52,#c9b48f);--ok:#4cc373;--no:#ff6b6b;--pink:#ff9eb5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-skin=soft],:root[data-skin=soft][data-theme=dark]{color-scheme:light;--bg:#fffaf6;--ink:#5b4636;--brown:#8b6b55;--yel:#ffdbe4;--card:#fff;--line:#e3c9bb;--mut:#a3887a;--ok:#7fd3a0;--no:#ff9a9a;--pink:#ffb3c6}
+:root[data-skin=soft] header{background:linear-gradient(#ffe3ea,#ffd6e0)}
+:root[data-skin=soft] select{background:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Jua,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:520px;margin:0 auto;padding:0 16px}
+header{background:var(--yel);color:var(--brown);padding:calc(12px + env(safe-area-inset-top)) 0 14px;border-bottom:3px solid var(--brown)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font:400 26px/1.1 Jua,sans-serif;margin:0}
+h1 span{font-family:"Noto Sans KR";font-weight:900;margin-right:6px}
+select{font:16px Jua,sans-serif;padding:8px 12px;border-radius:999px;border:2.5px solid var(--brown);background:#fff;color:var(--brown);min-height:44px;box-shadow:0 3px 0 var(--brown)}
+h2{font:400 24px/1.2 Jua,sans-serif;margin:22px 0 8px}
+.screen[hidden]{display:none}
+#start,#end{padding:8px 0 calc(28px + env(safe-area-inset-bottom))}
+#play{padding-bottom:env(safe-area-inset-bottom)}
+.w{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.pal{display:flex;align-items:flex-end;gap:10px;margin:14px 0 4px}
+.pal svg{flex:none;width:88px;height:88px}
+.pal.big svg{width:130px;height:130px}
+.bub{position:relative;background:var(--card);border:2.5px solid var(--line);border-radius:20px;padding:10px 14px;margin-bottom:18px;box-shadow:0 3px 0 var(--line)}
+.bub::before{content:"";position:absolute;left:-11px;bottom:14px;width:16px;height:16px;background:var(--card);border-left:2.5px solid var(--line);border-bottom:2.5px solid var(--line);transform:rotate(45deg) skew(10deg,10deg)}
+.bub b{display:block;font:900 20px/1.25 "Noto Sans KR",sans-serif}
+.bub small{color:var(--mut);font-size:15px}
+.stick{border:2.5px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:22px;background:var(--card);color:var(--ink)}
+.bigb{display:block;width:100%;min-height:60px;border:2.5px solid var(--brown);border-radius:999px;background:var(--yel);color:var(--brown);font:400 24px Jua,sans-serif;cursor:pointer;margin:14px 0;box-shadow:0 5px 0 var(--brown)}
+.bigb:active,#opts button:active,#next:active{transform:translateY(3px);box-shadow:0 2px 0 var(--brown)}
+.bar{position:relative;display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;color:var(--mut)}
+#chrono{font:400 30px/1 Jua,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.cw{position:relative}
+.pen{position:absolute;right:100%;margin-right:10px;top:0;white-space:nowrap;color:var(--no);font:400 28px Jua,sans-serif;pointer-events:none;animation:fade 1s forwards}
+@keyframes fade{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+#chrono.flash{color:var(--no)}
+.bigb.alt{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:0 5px 0 var(--line)}
+.bigb[hidden]{display:none}
+.bigb:disabled{opacity:.5;cursor:default}
+#prog{height:12px;background:var(--card);border:2px solid var(--line);border-radius:999px;margin-top:6px;overflow:hidden}#prog i{display:block;height:100%;width:0;background:var(--yel);transition:width .3s}
+#card{display:grid;place-items:center;margin:0 auto 6px;width:min(64vw,220px);aspect-ratio:1;font:700 clamp(88px,26vw,130px)/1 "Noto Sans KR",sans-serif;cursor:pointer;transition:background .2s}
+#card.word{width:min(90vw,380px);aspect-ratio:auto;min-height:170px;font-size:calc(min(80vw,340px) / max(var(--n),2.6))}
+#card.good{background:light-dark(#e3f8e9,#21402b)}
+#hint{text-align:center;min-height:30px;font:700 19px/1.5 "Noto Sans KR",sans-serif;color:var(--mut);margin:6px 0 10px}
+#opts{display:grid;gap:12px}
+#opts button{font:400 28px/1 Jua,sans-serif;letter-spacing:.03em;min-height:62px;border-radius:999px;border:2.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--line)}
+#opts button.no{background:var(--no);color:#fff;opacity:.9}
+#opts button.yes{background:var(--ok);color:#fff}
+#opts button:disabled{cursor:default}
+#next{display:block;width:100%;margin:16px 0 0;min-height:52px;border:2.5px solid var(--brown);border-radius:999px;background:var(--yel);color:var(--brown);font:400 21px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--brown);visibility:hidden}
+#next.show{visibility:visible}
+button:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.note{font:15px/1.4 system-ui,sans-serif;color:var(--mut);text-align:center;margin:20px 0 8px}
+p{font-family:system-ui,sans-serif;font-size:16px}
+.res{font:400 60px/1 Jua,sans-serif;font-variant-numeric:tabular-nums;margin:4px 0}
+.res small{display:block;font-size:22px;color:var(--mut);margin-top:6px}
+.verdict{font:400 20px/1.4 Jua,sans-serif;margin:8px 0 0}
+#saved{font-size:13px;color:var(--mut);min-height:20px}
+.rec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rec div{padding:10px 14px;border-radius:18px}
+.rec b{display:block;font:400 26px Jua,sans-serif;font-variant-numeric:tabular-nums}
+.rec span{font:13px system-ui,sans-serif;color:var(--mut)}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{display:flex;gap:10px;justify-content:space-between;padding:10px 4px;border-bottom:2px dashed light-dark(#e8d9a8,#4a3d2c);font-variant-numeric:tabular-nums}
+.hist li.best{color:#2f9e57}
+.hist .d{color:var(--mut);font:14px system-ui,sans-serif}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:8}
+#fx span{position:absolute;left:0;top:0;font:20px/1 system-ui,sans-serif;will-change:transform,opacity}
+#quit{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 10px;border:2.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:400 17px Jua,sans-serif;box-shadow:0 3px 0 var(--line);cursor:pointer}
+#quit:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.bar{align-items:center}
+.hist .rk{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--yel);color:var(--brown);font-size:15px}
+.hist .lb{flex:none;padding:2px 9px;border-radius:999px;border:2px solid var(--line);font-size:14px}
+.hist li{align-items:center}
+.tabs{display:flex;gap:8px;margin:4px 0 8px}
+.tabs button{flex:1;min-height:44px;border-radius:999px;border:2.5px solid var(--line);background:var(--card);color:var(--ink);font:400 17px Jua,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--yel);color:var(--brown);box-shadow:0 3px 0 var(--line)}
+/* mascotte */
+.tig{overflow:visible}
+.tig .m{display:none}.tig[data-mood=calm] .calm,.tig[data-mood=happy] .happy,.tig[data-mood=oops] .oops,.tig[data-mood=party] .happy,.tig[data-mood=party] .party{display:inline}
+@media(prefers-reduced-motion:no-preference){
+.tig[data-mood=happy],.tig[data-mood=party]{animation:hop .45s}
+.tig[data-mood=oops]{animation:wob .35s}
+@keyframes hop{40%{transform:translateY(-12px)}}
+.pen{animation:up 1s forwards}@keyframes up{0%{opacity:0;transform:translateY(6px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.35)}100%{opacity:0;transform:translateY(-40px) scale(1)}}
+#chrono.flash{animation:wob .35s}
+@keyframes wob{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+#card.pop{animation:pop .25s}@keyframes pop{50%{transform:scale(1.06)}}
+#opts button.no{animation:shake .25s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}}
+#gear{flex:none;width:44px;height:44px;border-radius:50%;border:2.5px solid var(--brown);background:#fff;box-shadow:0 3px 0 var(--brown);display:grid;place-items:center;cursor:pointer;padding:0}
+#gear svg{width:24px;height:24px}
+.hrow{display:flex;gap:10px;align-items:center}
+#sheet{position:fixed;inset:0;background:#0006;display:flex;align-items:flex-end;justify-content:center;z-index:9}
+#sheet[hidden]{display:none}
+#panel{width:min(520px,100%);background:var(--bg);border:3px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:18px 18px 28px;max-height:90vh;overflow:auto}
+#panel h2{margin-top:0}
+#panel label{display:block;margin:14px 0 6px}
+#panel select{width:100%;background:var(--card);color:var(--ink);border-color:var(--line)}
+.danger{background:var(--no)!important;color:#fff!important}
+#confirm{margin-top:8px}
+#confirm[hidden],#resetMsg:empty{display:none}
+#confirm p{margin:6px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two .bigb{margin:6px 0;font-size:19px}
+#resetMsg,#ioMsg{color:#2f9e57;margin:10px 0 0}
+#ioMsg:empty{display:none}
+#ioMsg.bad{color:var(--no)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="tiger" viewBox="0 0 120 120">
+<ellipse cx="60" cy="104" rx="30" ry="9" fill="#000" opacity=".08"/>
+<g stroke="#3b2a1a" stroke-width="3.5" stroke-linejoin="round">
+<circle cx="30" cy="30" r="13" fill="#ffa53d"/><circle cx="90" cy="30" r="13" fill="#ffa53d"/>
+<ellipse cx="60" cy="62" rx="44" ry="40" fill="#ffa53d"/>
+</g>
+<circle cx="30" cy="31" r="6" fill="#ffd2c4"/><circle cx="90" cy="31" r="6" fill="#ffd2c4"/>
+<ellipse cx="60" cy="76" rx="25" ry="19" fill="#fff4e2"/>
+<g stroke="#3b2a1a" stroke-width="3.5" stroke-linecap="round" fill="none">
+<path d="M52 26v9M60 23v12M68 26v9"/><path d="M17 58h9M16 67h9M103 58h-9M104 67h-9"/>
+</g>
+<ellipse cx="36" cy="74" rx="7" ry="4.5" fill="#ff8fa8" opacity=".85"/><ellipse cx="84" cy="74" rx="7" ry="4.5" fill="#ff8fa8" opacity=".85"/>
+<ellipse cx="60" cy="68" rx="5" ry="3.5" fill="#3b2a1a"/>
+</symbol>
+<symbol id="bear" viewBox="0 0 120 120">
+<ellipse cx="60" cy="104" rx="30" ry="9" fill="#000" opacity=".06"/>
+<g stroke="#8b6b55" stroke-width="3.5" stroke-linejoin="round">
+<circle cx="28" cy="32" r="14" fill="#d9a77c"/><circle cx="92" cy="32" r="14" fill="#d9a77c"/>
+<ellipse cx="60" cy="62" rx="44" ry="40" fill="#d9a77c"/>
+</g>
+<circle cx="28" cy="33" r="7" fill="#ffc9d4"/><circle cx="92" cy="33" r="7" fill="#ffc9d4"/>
+<ellipse cx="60" cy="77" rx="21" ry="16" fill="#fff1e4"/>
+<ellipse cx="36" cy="74" rx="7" ry="4.5" fill="#ff9fb5" opacity=".8"/><ellipse cx="84" cy="74" rx="7" ry="4.5" fill="#ff9fb5" opacity=".8"/>
+<ellipse cx="60" cy="69" rx="5.5" ry="4" fill="#5b4636"/>
+<path d="M78 16q5-6 10 0q-5 6-10 0zM88 16q5-6 10 0q-5 6-10 0z" fill="#ff8fab"/><circle cx="88" cy="16" r="2.6" fill="#ff6f93"/>
+</symbol></defs></svg>
+<header><div class="w">
+<div class="top"><h1><span>한글</span><i data-t="title" style="font-style:normal">Lis le coréen</i></h1>
+<div class="hrow"><select id="lvl" aria-label="Niveau"></select>
+<button id="gear" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="#3b2a1a" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div></div>
+</div></header>
+<main class="w">
+<section id="start" class="screen">
+<div class="pal big"><span id="tS"></span><div class="bub" id="bubS"><b></b><small></small></div></div>
+<p data-t="rules"></p>
+<button class="bigb" id="go">시작! <span data-t="start"></span></button>
+<p id="unlock" class="verdict"></p>
+<div class="rec" id="recS"></div>
+<h2 data-t="top"></h2>
+<div class="tabs" role="tablist" id="tabsS"></div>
+<ul class="hist" id="histS"></ul>
+</section>
+<section id="play" class="screen" hidden>
+<div class="bar"><span class="hrow"><button id="quit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span data-t="quit"></span></button><span id="count"></span></span><span class="cw"><span id="chrono">0,0 s</span></span></div>
+<div id="prog"><i></i></div>
+<div class="pal"><span id="tP"></span><div class="bub" id="bubP"><b>읽어 봐!</b><small></small></div></div>
+<div id="card" class="stick" role="button" aria-label=""></div>
+<div id="hint"></div>
+<div id="opts"></div>
+<button id="next">다음 · <span data-t="next"></span></button>
+<p class="note" data-t="silent"></p>
+</section>
+<section id="end" class="screen" hidden>
+<div class="pal big"><span id="tE"></span><div class="bub" id="bubE"><b>끝!</b><small></small></div></div>
+<div class="res" id="rTime"></div>
+<p class="verdict" id="rVerdict"></p>
+<p id="saved"></p>
+<button class="bigb" id="nextLvl"></button>
+<button class="bigb alt" id="again">다시! <span data-t="again"></span></button>
+<div class="rec" id="recE"></div>
+<h2 data-t="top"></h2>
+<div class="tabs" role="tablist" id="tabsE"></div>
+<ul class="hist" id="hist"></ul>
+</section>
+</main>
+<div id="fx" aria-hidden="true"></div>
+<div id="sheet" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="setT">
+<h2 id="setT" data-t="settings"></h2>
+<label for="lang" data-t="lang"></label>
+<select id="lang"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option><option value="nl">Nederlands</option></select>
+<label for="skin" data-t="look"></label>
+<select id="skin"><option value="classic" data-t="skinClassic"></option><option value="soft" data-t="skinSoft"></option></select>
+<label data-t="data"></label>
+<div class="two"><button class="bigb alt" id="exportBtn" data-t="export"></button><button class="bigb alt" id="importBtn" data-t="import"></button></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<p id="ioMsg"></p>
+<p class="note" data-t="ioNote" style="text-align:left;margin:6px 0 14px"></p>
+<button class="bigb alt" id="resetBtn" data-t="reset"></button>
+<div id="confirm" hidden><p data-t="confirm"></p>
+<div class="two"><button class="bigb danger" id="resetYes" data-t="erase"></button><button class="bigb alt" id="resetNo" data-t="cancel"></button></div></div>
+<p id="resetMsg"></p>
+<button class="bigb" id="close" data-t="close"></button>
+</div></div>
+<script>
+{
+// ---------- Textes de l'interface (fr, en, es, de, nl)
+const TX={
+fr:{export:"Exporter",import:"Importer",ioNote:"Tes temps sont gardés sur ce téléphone seulement. Exporte une sauvegarde de temps en temps (dans Fichiers ou par message) pour ne rien perdre.",exported:"Sauvegarde exportée.",imported:n=>`${n} session${n>1?"s":""} importée${n>1?"s":""}.`,importBad:"Ce fichier n'est pas une sauvegarde du jeu.",top:"Classement : 5 meilleures sessions",lvShort:n=>"Niv. "+n,noneAll:"Aucune session pour l'instant.",quit:"Quitter",quitAria:"Quitter la partie et revenir à l'accueil",look:"Apparence",skinClassic:"Classique (Horo le tigre)",skinSoft:"Claire (Gomi le nounours)",hello2:"Coucou ! Moi c'est Gomi, le petit nounours. 10 cartes, chrono en route ?",title:"HanGuGame",lv:["Niveau 1 : syllabes simples","Niveau 2 : syllabes complexes","Niveau 3 : mots courants"],locked:" (verrouillé)",lvlAria:"Niveau",
+hello:"Salut ! Moi c'est Horo, le petit tigre. 10 cartes, chrono en route ?",rules:"Le chronomètre tourne pendant que tu cherches, et s'arrête pendant que la voix parle. Chaque erreur ajoute 5 secondes.",start:"Commencer",
+unlock:n=>`Bats ton record de ce niveau pour débloquer le niveau ${n}.`,rec:["record du niveau","record sans faute","moyenne des 5 dernières","sessions jouées"],last:"Dernières sessions",none:"Aucune session pour ce niveau.",
+err:n=>n+(n>1?" erreurs":" erreur"),card:(i,n)=>`Carte ${i} / ${n}`,read:"Lis-moi ça !",next:"Suivant",silent:"Pas de son ? Coupe le mode silencieux de l'iPhone. Touche la carte pour réécouter après avoir trouvé.",cardAria:"Carte à lire",
+first:"Premier temps pour ce niveau, il servira de référence.",better:d=>`Nouveau record, ${d} de mieux que l'ancien.`,beat:t=>`Record à battre : ${t}.`,unlocked:n=>` Le niveau ${n} est débloqué !`,
+savedLocal:"Temps enregistré sur cet appareil.",saved:"Temps enregistré.",saveFail:"Temps gardé sur cet appareil seulement (enregistrement en ligne impossible).",
+goNext:n=>`다음 단계! Passer au niveau ${n}`,lockedNext:n=>`Niveau ${n} : bats ton record pour le débloquer`,again:"Recommencer ce niveau",
+yes:["Bien joué !","Le top !","Super !","Énorme !","C'est ça !"],no:["Aïe !","Essaie encore !","Pas grave !"],done:"Fini !",record:"Nouveau record !",perfect:"Parfait, aucune faute !",good:"Beau travail !",lvup:n=>`Niveau ${n} débloqué !`,
+settings:"Réglages",lang:"Langue de l'interface",data:"Mes sessions",reset:"Remettre les sessions à zéro",confirm:"Effacer toutes les sessions et tous les records ? Les niveaux seront de nouveau verrouillés. C'est définitif.",erase:"Effacer",cancel:"Annuler",close:"Fermer",resetDone:"Toutes les sessions ont été effacées.",gear:"Réglages"},
+en:{export:"Export",import:"Import",ioNote:"Your times are kept on this phone only. Export a backup now and then (to Files or by message) so you never lose them.",exported:"Backup exported.",imported:n=>`${n} session${n===1?"":"s"} imported.`,importBad:"This file is not a backup of the game.",top:"Leaderboard: top 5 sessions",lvShort:n=>"Lvl "+n,noneAll:"No sessions yet.",quit:"Quit",quitAria:"Quit the game and go back home",look:"Appearance",skinClassic:"Classic (Horo the tiger)",skinSoft:"Light (Gomi the teddy bear)",hello2:"Hi there! I'm Gomi, the little teddy bear. 10 cards, ready for the clock?",title:"HanGuGame",lv:["Level 1: simple syllables","Level 2: complex syllables","Level 3: everyday words"],locked:" (locked)",lvlAria:"Level",
+hello:"Hi! I'm Horo, the little tiger. 10 cards, ready for the clock?",rules:"The timer runs while you look for the answer and stops while the voice speaks. Each mistake adds 5 seconds.",start:"Start",
+unlock:n=>`Beat your record on this level to unlock level ${n}.`,rec:["level record","record with no mistakes","average of last 5","sessions played"],last:"Recent sessions",none:"No sessions for this level yet.",
+err:n=>n+(n===1?" mistake":" mistakes"),card:(i,n)=>`Card ${i} / ${n}`,read:"Read this!",next:"Next",silent:"No sound? Turn off silent mode on your iPhone. Tap the card to hear it again after you find it.",cardAria:"Card to read",
+first:"First time on this level: it sets your benchmark.",better:d=>`New record, ${d} faster than before.`,beat:t=>`Record to beat: ${t}.`,unlocked:n=>` Level ${n} is unlocked!`,
+savedLocal:"Time saved on this device.",saved:"Time saved.",saveFail:"Time kept on this device only (online save failed).",
+goNext:n=>`다음 단계! Go to level ${n}`,lockedNext:n=>`Level ${n}: beat your record to unlock it`,again:"Replay this level",
+yes:["Well done!","Top!","Great!","Awesome!","That's it!"],no:["Ouch!","Try again!","No worries!"],done:"Done!",record:"New record!",perfect:"Perfect, no mistakes!",good:"Nice work!",lvup:n=>`Level ${n} unlocked!`,
+settings:"Settings",lang:"Interface language",data:"My sessions",reset:"Reset all sessions",confirm:"Erase all sessions and records? Levels will be locked again. This cannot be undone.",erase:"Erase",cancel:"Cancel",close:"Close",resetDone:"All sessions have been erased.",gear:"Settings"},
+es:{export:"Exportar",import:"Importar",ioNote:"Tus tiempos se guardan solo en este teléfono. Exporta una copia de vez en cuando (en Archivos o por mensaje) para no perder nada.",exported:"Copia exportada.",imported:n=>`${n} sesi${n===1?"ón importada":"ones importadas"}.`,importBad:"Este archivo no es una copia del juego.",top:"Clasificación: 5 mejores sesiones",lvShort:n=>"Niv. "+n,noneAll:"Aún no hay sesiones.",quit:"Salir",quitAria:"Salir de la partida y volver al inicio",look:"Apariencia",skinClassic:"Clásica (Horo el tigre)",skinSoft:"Clara (Gomi el osito)",hello2:"¡Hola! Soy Gomi, el osito. 10 tarjetas, ¿listo para el cronómetro?",title:"HanGuGame",lv:["Nivel 1: sílabas simples","Nivel 2: sílabas complejas","Nivel 3: palabras cotidianas"],locked:" (bloqueado)",lvlAria:"Nivel",
+hello:"¡Hola! Soy Horo, el tigrecito. 10 tarjetas, ¿listo para el cronómetro?",rules:"El cronómetro corre mientras buscas la respuesta y se detiene mientras habla la voz. Cada error suma 5 segundos.",start:"Empezar",
+unlock:n=>`Supera tu récord en este nivel para desbloquear el nivel ${n}.`,rec:["récord del nivel","récord sin errores","media de las 5 últimas","sesiones jugadas"],last:"Últimas sesiones",none:"Aún no hay sesiones en este nivel.",
+err:n=>n+(n===1?" error":" errores"),card:(i,n)=>`Tarjeta ${i} / ${n}`,read:"¡Léeme esto!",next:"Siguiente",silent:"¿Sin sonido? Desactiva el modo silencio del iPhone. Toca la tarjeta para volver a escucharla después de acertar.",cardAria:"Tarjeta para leer",
+first:"Primer tiempo en este nivel: será tu referencia.",better:d=>`Nuevo récord, ${d} mejor que el anterior.`,beat:t=>`Récord a batir: ${t}.`,unlocked:n=>` ¡Nivel ${n} desbloqueado!`,
+savedLocal:"Tiempo guardado en este dispositivo.",saved:"Tiempo guardado.",saveFail:"Tiempo guardado solo en este dispositivo (no se pudo guardar en línea).",
+goNext:n=>`다음 단계! Ir al nivel ${n}`,lockedNext:n=>`Nivel ${n}: supera tu récord para desbloquearlo`,again:"Repetir este nivel",
+yes:["¡Bien hecho!","¡Lo mejor!","¡Genial!","¡Increíble!","¡Eso es!"],no:["¡Ay!","¡Inténtalo otra vez!","¡No pasa nada!"],done:"¡Terminado!",record:"¡Nuevo récord!",perfect:"¡Perfecto, sin errores!",good:"¡Buen trabajo!",lvup:n=>`¡Nivel ${n} desbloqueado!`,
+settings:"Ajustes",lang:"Idioma de la interfaz",data:"Mis sesiones",reset:"Reiniciar las sesiones",confirm:"¿Borrar todas las sesiones y récords? Los niveles volverán a bloquearse. Es definitivo.",erase:"Borrar",cancel:"Cancelar",close:"Cerrar",resetDone:"Se han borrado todas las sesiones.",gear:"Ajustes"},
+de:{export:"Exportieren",import:"Importieren",ioNote:"Deine Zeiten werden nur auf diesem Telefon gespeichert. Exportiere ab und zu eine Sicherung (in Dateien oder per Nachricht), damit nichts verloren geht.",exported:"Sicherung exportiert.",imported:n=>`${n} Runde${n===1?"":"n"} importiert.`,importBad:"Diese Datei ist keine Sicherung des Spiels.",top:"Bestenliste: Top 5 Runden",lvShort:n=>"Stufe "+n,noneAll:"Noch keine Runden.",quit:"Beenden",quitAria:"Runde abbrechen und zur Startseite",look:"Aussehen",skinClassic:"Klassisch (Horo der Tiger)",skinSoft:"Hell (Gomi der Teddybär)",hello2:"Hallo! Ich bin Gomi, der kleine Teddybär. 10 Karten, bereit für die Stoppuhr?",title:"HanGuGame",lv:["Stufe 1: einfache Silben","Stufe 2: komplexe Silben","Stufe 3: Alltagswörter"],locked:" (gesperrt)",lvlAria:"Stufe",
+hello:"Hallo! Ich bin Horo, der kleine Tiger. 10 Karten, bereit für die Stoppuhr?",rules:"Die Stoppuhr läuft, während du die Antwort suchst, und hält an, während die Stimme spricht. Jeder Fehler kostet 5 Sekunden.",start:"Los geht's",
+unlock:n=>`Schlage deinen Rekord auf dieser Stufe, um Stufe ${n} freizuschalten.`,rec:["Stufenrekord","Rekord ohne Fehler","Schnitt der letzten 5","gespielte Runden"],last:"Letzte Runden",none:"Noch keine Runde auf dieser Stufe.",
+err:n=>n+(n===1?" Fehler":" Fehler"),card:(i,n)=>`Karte ${i} / ${n}`,read:"Lies das!",next:"Weiter",silent:"Kein Ton? Schalte den Stumm-Modus des iPhones aus. Tippe nach der richtigen Antwort auf die Karte, um sie noch einmal zu hören.",cardAria:"Karte zum Lesen",
+first:"Erste Zeit auf dieser Stufe: sie dient als Maßstab.",better:d=>`Neuer Rekord, ${d} schneller als vorher.`,beat:t=>`Rekord zum Schlagen: ${t}.`,unlocked:n=>` Stufe ${n} ist freigeschaltet!`,
+savedLocal:"Zeit auf diesem Gerät gespeichert.",saved:"Zeit gespeichert.",saveFail:"Zeit nur auf diesem Gerät gespeichert (Online-Speichern fehlgeschlagen).",
+goNext:n=>`다음 단계! Weiter zu Stufe ${n}`,lockedNext:n=>`Stufe ${n}: schlage deinen Rekord, um sie freizuschalten`,again:"Stufe wiederholen",
+yes:["Gut gemacht!","Spitze!","Super!","Klasse!","Genau!"],no:["Autsch!","Versuch's nochmal!","Nicht schlimm!"],done:"Geschafft!",record:"Neuer Rekord!",perfect:"Perfekt, kein Fehler!",good:"Gute Arbeit!",lvup:n=>`Stufe ${n} freigeschaltet!`,
+settings:"Einstellungen",lang:"Sprache der Oberfläche",data:"Meine Runden",reset:"Alle Runden zurücksetzen",confirm:"Alle Runden und Rekorde löschen? Die Stufen werden wieder gesperrt. Das kann nicht rückgängig gemacht werden.",erase:"Löschen",cancel:"Abbrechen",close:"Schließen",resetDone:"Alle Runden wurden gelöscht.",gear:"Einstellungen"},
+nl:{export:"Exporteren",import:"Importeren",ioNote:"Je tijden staan alleen op deze telefoon. Exporteer af en toe een back-up (naar Bestanden of per bericht) zodat je niets verliest.",exported:"Back-up geëxporteerd.",imported:n=>`${n} sessie${n===1?"":"s"} geïmporteerd.`,importBad:"Dit bestand is geen back-up van het spel.",top:"Klassement: top 5 sessies",lvShort:n=>"Niv. "+n,noneAll:"Nog geen sessies.",quit:"Stoppen",quitAria:"Spel stoppen en terug naar start",look:"Uiterlijk",skinClassic:"Klassiek (Horo de tijger)",skinSoft:"Licht (Gomi het teddybeertje)",hello2:"Hoi! Ik ben Gomi, het kleine teddybeertje. 10 kaarten, klaar voor de klok?",title:"HanGuGame",lv:["Niveau 1: eenvoudige lettergrepen","Niveau 2: complexe lettergrepen","Niveau 3: alledaagse woorden"],locked:" (vergrendeld)",lvlAria:"Niveau",
+hello:"Hoi! Ik ben Horo, het tijgertje. 10 kaarten, klaar voor de klok?",rules:"De klok loopt terwijl je het antwoord zoekt en stopt terwijl de stem spreekt. Elke fout kost 5 seconden.",start:"Beginnen",
+unlock:n=>`Verbeter je record op dit niveau om niveau ${n} te ontgrendelen.`,rec:["niveaurecord","record zonder fouten","gemiddelde van laatste 5","gespeelde sessies"],last:"Laatste sessies",none:"Nog geen sessies op dit niveau.",
+err:n=>n+(n===1?" fout":" fouten"),card:(i,n)=>`Kaart ${i} / ${n}`,read:"Lees dit!",next:"Volgende",silent:"Geen geluid? Zet de stille modus van je iPhone uit. Tik na het goede antwoord op de kaart om hem opnieuw te horen.",cardAria:"Kaart om te lezen",
+first:"Eerste tijd op dit niveau: dit wordt je referentie.",better:d=>`Nieuw record, ${d} sneller dan het vorige.`,beat:t=>`Te verbeteren record: ${t}.`,unlocked:n=>` Niveau ${n} is ontgrendeld!`,
+savedLocal:"Tijd opgeslagen op dit apparaat.",saved:"Tijd opgeslagen.",saveFail:"Tijd alleen op dit apparaat bewaard (online opslaan mislukt).",
+goNext:n=>`다음 단계! Naar niveau ${n}`,lockedNext:n=>`Niveau ${n}: verbeter je record om het te ontgrendelen`,again:"Dit niveau opnieuw",
+yes:["Goed gedaan!","Top!","Super!","Geweldig!","Precies!"],no:["Au!","Probeer opnieuw!","Geeft niks!"],done:"Klaar!",record:"Nieuw record!",perfect:"Perfect, geen fouten!",good:"Goed werk!",lvup:n=>`Niveau ${n} ontgrendeld!`,
+settings:"Instellingen",lang:"Taal van de interface",data:"Mijn sessies",reset:"Alle sessies wissen",confirm:"Alle sessies en records wissen? De niveaus worden weer vergrendeld. Dit is definitief.",erase:"Wissen",cancel:"Annuleren",close:"Sluiten",resetDone:"Alle sessies zijn gewist.",gear:"Instellingen"}};
+const LANGS=["fr","en","es","de","nl"];
+const YES_KO=["잘했어요!","최고!","좋아요!","대박!","맞아요!"],NO_KO=["아이고!","다시 해 봐!","괜찮아요!"];
+
+const I=["g","kk","n","d","tt","r","m","b","pp","s","ss","","j","jj","ch","k","t","p","h"];
+const V=["a","ae","ya","yae","eo","e","yeo","ye","o","wa","wae","oe","yo","u","wo","we","wi","yu","eu","ui","i"];
+const F=["","k","k","k","n","n","n","t","l","k","m","l","l","l","p","l","m","p","p","t","t","ng","t","t","k","t","p","t"];
+const JI="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ",JV="ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ",JF=["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+const syl=(i,v,f)=>String.fromCharCode(0xAC00+(i*21+v)*28+f);
+const rom=([i,v,f])=>I[i]+V[v]+F[f];
+const range=n=>[...Array(n).keys()];
+const BI=[0,2,3,5,6,7,9,11,12,14,15,16,17,18],BV=[0,2,4,6,8,12,13,17,18,20],SF=[0,1,4,7,8,16,17,21];
+const LV=[[BI,BV,[0]],[range(19),range(21),SF]];
+// Mots : [hangeul, romanisation officielle du mot, "sens fr|en|es|de|nl"]
+const WORDS=[["안녕하세요","annyeonghaseyo","bonjour|hello|hola|hallo|hallo"],["감사합니다","gamsahamnida","merci|thank you|gracias|danke|dank u"],["네","ne","oui|yes|sí|ja|ja"],["아니요","aniyo","non|no|no|nein|nee"],["주세요","juseyo","donnez-moi, svp|please give me|deme, por favor|bitte geben Sie mir|geef mij alstublieft"],["얼마예요","eolmayeyo","c'est combien ?|how much is it?|¿cuánto cuesta?|wie viel kostet das?|hoeveel kost het?"],["괜찮아요","gwaenchanayo","ça va, pas de souci|it's okay|está bien|alles gut|het is goed"],["좋아요","joayo","c'est bien, j'aime|good, I like it|me gusta, bien|gut, gefällt mir|goed, leuk"],["맛있어요","masisseoyo","c'est bon (à manger)|it's delicious|está rico|es ist lecker|het is lekker"],["물","mul","eau|water|agua|Wasser|water"],["밥","bap","riz, repas|rice, meal|arroz, comida|Reis, Mahlzeit|rijst, maaltijd"],["커피","keopi","café|coffee|café|Kaffee|koffie"],["우유","uyu","lait|milk|leche|Milch|melk"],["빵","ppang","pain|bread|pan|Brot|brood"],["김치","gimchi","kimchi|kimchi|kimchi|Kimchi|kimchi"],["사과","sagwa","pomme|apple|manzana|Apfel|appel"],["라면","ramyeon","nouilles ramyeon|ramyeon noodles|fideos ramyeon|Ramyeon-Nudeln|ramyeon-noedels"],["비빔밥","bibimbap","bibimbap|bibimbap|bibimbap|Bibimbap|bibimbap"],["불고기","bulgogi","bulgogi|bulgogi|bulgogi|Bulgogi|bulgogi"],["떡볶이","tteokbokki","tteokbokki|tteokbokki|tteokbokki|Tteokbokki|tteokbokki"],["치킨","chikin","poulet frit|fried chicken|pollo frito|Brathähnchen|gefrituurde kip"],["맥주","maekju","bière|beer|cerveza|Bier|bier"],["소주","soju","soju|soju|soju|Soju|soju"],["학교","hakgyo","école|school|escuela|Schule|school"],["집","jip","maison|house, home|casa|Haus|huis"],["친구","chingu","ami|friend|amigo|Freund|vriend"],["가족","gajok","famille|family|familia|Familie|familie"],["엄마","eomma","maman|mom|mamá|Mama|mama"],["아빠","appa","papa|dad|papá|Papa|papa"],["사람","saram","personne|person|persona|Mensch|persoon"],["이름","ireum","nom|name|nombre|Name|naam"],["나라","nara","pays|country|país|Land|land"],["한국","hanguk","Corée|Korea|Corea|Korea|Korea"],["프랑스","peurangseu","France|France|Francia|Frankreich|Frankrijk"],["서울","seoul","Séoul|Seoul|Seúl|Seoul|Seoel"],["지하철","jihacheol","métro|subway|metro|U-Bahn|metro"],["버스","beoseu","bus|bus|autobús|Bus|bus"],["택시","taeksi","taxi|taxi|taxi|Taxi|taxi"],["역","yeok","gare, station|station|estación|Bahnhof|station"],["화장실","hwajangsil","toilettes|restroom|baño|Toilette|toilet"],["병원","byeongwon","hôpital|hospital|hospital|Krankenhaus|ziekenhuis"],["약국","yakguk","pharmacie|pharmacy|farmacia|Apotheke|apotheek"],["식당","sikdang","restaurant|restaurant|restaurante|Restaurant|restaurant"],["시장","sijang","marché|market|mercado|Markt|markt"],["출구","chulgu","sortie|exit|salida|Ausgang|uitgang"],["입구","ipgu","entrée|entrance|entrada|Eingang|ingang"],["여기","yeogi","ici|here|aquí|hier|hier"],["돈","don","argent|money|dinero|Geld|geld"],["책","chaek","livre|book|libro|Buch|boek"],["전화","jeonhwa","téléphone|phone|teléfono|Telefon|telefoon"],["시간","sigan","temps, heure|time, hour|tiempo, hora|Zeit, Stunde|tijd, uur"],["오늘","oneul","aujourd'hui|today|hoy|heute|vandaag"],["내일","naeil","demain|tomorrow|mañana|morgen|morgen"],["어제","eoje","hier|yesterday|ayer|gestern|gisteren"],["아침","achim","matin|morning|mañana (temprano)|Morgen|ochtend"],["저녁","jeonyeok","soir|evening|tarde, noche|Abend|avond"],["사랑","sarang","amour|love|amor|Liebe|liefde"],["노래","norae","chanson|song|canción|Lied|lied"],["음악","eumak","musique|music|música|Musik|muziek"],["영화","yeonghwa","film|movie|película|Film|film"],["고양이","goyangi","chat|cat|gato|Katze|kat"],["강아지","gangaji","chiot|puppy|cachorro|Welpe|puppy"],["바다","bada","mer|sea|mar|Meer|zee"],["산","san","montagne|mountain|montaña|Berg|berg"],["하늘","haneul","ciel|sky|cielo|Himmel|lucht"],["비","bi","pluie|rain|lluvia|Regen|regen"],["눈","nun","neige, œil|snow, eye|nieve, ojo|Schnee, Auge|sneeuw, oog"],["꽃","kkot","fleur|flower|flor|Blume|bloem"]];
+const SUBS=[["a","eo"],["eo","o"],["eo","u"],["o","u"],["u","eu"],["eu","i"],["ae","e"],["yeo","yo"],["ya","yeo"],["wa","wo"],["(?<!n)g","k"],["k","kk"],["d","t"],["t","tt"],["b","p"],["p","pp"],["j","ch"],["j","jj"],["s","ss"],["ng","n"],["n","m"],["l","r"]];
+const GI=[[0,1,15],[3,4,16],[7,8,17],[12,13,14],[9,10],[2,5],[2,3],[6,7],[11,18],[6,2]];
+const GV=[[0,4,8],[4,8,13],[13,18],[18,20],[1,5],[2,6,12],[6,12,17],[9,14],[10,11,15],[3,7],[16,19],[0,2],[8,12],[13,17],[4,6],[1,3]];
+const GF=[[1,7,17],[4,16,21],[4,8],[0,21],[0,4],[8,16]];
+const N=10,KEY="hangeul-jeu-v1",LKEY="hangeul-sessions-v1";
+const near=(G,x)=>[...new Set(G.filter(g=>g.includes(x)).flat())].filter(y=>y!==x);
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+const $=id=>document.getElementById(id);
+const ymd=d=>{d=new Date(d);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+
+let st={lvl:0,lang:null,resetAt:0,skin:"classic"};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+if(!LANGS.includes(st.lang)){const nl=(navigator.language||"fr").slice(0,2);st.lang=LANGS.includes(nl)?nl:"fr"}
+const saveSt=()=>{try{localStorage.setItem(KEY,JSON.stringify({lvl:st.lvl,lang:st.lang,resetAt:st.resetAt,skin:st.skin}))}catch(e){}};
+const t=()=>TX[st.lang];
+const fmt=ms=>(ms/1000).toLocaleString(st.lang,{minimumFractionDigits:1,maximumFractionDigits:1})+" s";
+const when=x=>new Date(x).toLocaleString(st.lang,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const meaning=w=>w[2].split("|")[LANGS.indexOf(st.lang)];
+
+// ---------- Mascotte Horo (dessin original)
+const FACE=`<g fill="none" stroke="#3b2a1a" stroke-width="3.5" stroke-linecap="round">
+<g class="m calm"><ellipse cx="45" cy="58" rx="4" ry="5.5" fill="#3b2a1a" stroke="none"/><ellipse cx="75" cy="58" rx="4" ry="5.5" fill="#3b2a1a" stroke="none"/><path d="M52 75q4 5 8 0q4 5 8 0"/></g>
+<g class="m happy"><path d="M38 60q7-9 14 0M68 60q7-9 14 0"/><path d="M50 74q10 14 20 0z" fill="#e0525f"/></g>
+<g class="m oops"><path d="M39 53l10 6-10 6M81 53l-10 6 10 6"/><path d="M53 80q7-7 14 0"/><path d="M95 40q4 7 0 10" stroke="#6cc4ff"/></g>
+<g class="m party" stroke-width="3"><path d="M14 20l6 4M106 20l-6 4M10 44h7M110 44h-7" stroke="#ff8fa8"/><circle cx="20" cy="10" r="3" fill="#ffd84d"/><circle cx="102" cy="8" r="3" fill="#4cc373"/></g></g>`;
+const soft=()=>st.skin==="soft";
+const tigerSVG=id=>`<svg class="tig" id="${id}" data-mood="calm" viewBox="0 0 120 120" role="img" aria-label="${soft()?"Gomi":"Horo"}"><use href="#${soft()?"bear":"tiger"}"/>${FACE}</svg>`;
+function drawPals(){for(const [w,id] of [["tS","tigS"],["tP","tigP"],["tE","tigE"]]){const m=$(id)?.getAttribute("data-mood")||"calm";$(w).innerHTML=tigerSVG(id);$(id).setAttribute("data-mood",m)}}
+function applySkin(){if(soft())document.documentElement.setAttribute("data-skin","soft");else document.documentElement.removeAttribute("data-skin");$("skin").value=st.skin;drawPals();
+  talk("bubS",soft()?"안녕! 나는 곰돌이 고미야.":"안녕! 나는 호랑이 호로야.",()=>soft()?t().hello2:t().hello)}
+function mood(id,m){const g=$(id);g.setAttribute("data-mood","calm");void g.getBoundingClientRect();g.setAttribute("data-mood",m)}
+// bulle : coreen + traduction (fonction pour pouvoir changer de langue a tout moment)
+const bubbles={};
+function talk(id,ko,fr){bubbles[id]=[ko,fr];const b=$(id);b.querySelector("b").textContent=ko;b.querySelector("small").textContent=typeof fr==="function"?fr():fr}
+
+// ---------- Langue
+function applyLang(){
+  document.documentElement.lang=st.lang;
+  for(const el of document.querySelectorAll("[data-t]")){const v=t()[el.dataset.t];if(typeof v==="string")el.textContent=v}
+  $("lvl").setAttribute("aria-label",t().lvlAria);$("quit").setAttribute("aria-label",t().quitAria);$("gear").setAttribute("aria-label",t().gear);$("card").setAttribute("aria-label",t().cardAria);
+  $("lang").value=st.lang;$("skin").value=st.skin;
+  for(const id in bubbles)talk(id,...bubbles[id]);
+  if(ses)$("count").textContent=t().card(Math.min(ses.n+1,N),N);
+  if(q&&done)$("hint").textContent=q.hint();
+  if(lastEnd)showEnd(lastEnd);
+  $("saved").textContent=savedK?t()[savedK]:"";
+  renderLvl();renderRec();
+}
+
+// ---------- Historique : stocke sur l'appareil (localStorage) ; une remise a zero efface tout ce qui precede resetAt
+const eff=x=>({...x,t:x.pen?x.ms:x.ms+(x.err||0)*5000});
+let sessions=[];
+try{sessions=JSON.parse(localStorage.getItem(LKEY)||"[]").map(eff)}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LKEY,JSON.stringify(sessions.slice(0,300)))}catch(e){}};
+function prune(){sessions=sessions.filter(x=>x.at>st.resetAt);saveLocal()}
+prune();
+let savedK="",board=null;
+function merge(list){const before=sessions.length;list=list.filter(x=>x&&typeof x.id==="string"&&typeof x.ms==="number"&&typeof x.at==="number"&&typeof x.lvl==="number"&&typeof x.err==="number");const m=new Map(sessions.map(x=>[x.id,x]));for(const x of list)m.set(x.id,eff(x));sessions=[...m.values()].sort((a,b)=>b.at-a.at);prune();renderLvl();renderRec();return sessions.length-before}
+async function store(x){
+  sessions.unshift(x);saveLocal();renderRec();
+  savedK="savedLocal";$("saved").textContent=t().savedLocal;
+}
+async function resetAll(){
+  st.resetAt=Date.now();st.lvl=0;saveSt();sessions=[];saveLocal();lastEnd=null;
+  renderLvl();renderRec();screen("start");
+  $("resetMsg").textContent=t().resetDone;$("confirm").hidden=true;
+}
+const lv=x=>x.v===2?x.lvl:(x.lvl===0?0:-1);
+function unlocked(){
+  let u=0;
+  for(let L=0;L<2;L++){
+    const list=sessions.filter(x=>lv(x)===L).sort((a,b)=>a.at-b.at);
+    let best=Infinity,beat=false;
+    for(const x of list){if(best<Infinity&&x.t<best)beat=true;best=Math.min(best,x.t)}
+    if(beat)u=L+1;else break;
+  }
+  return u;
+}
+function renderLvl(){
+  const u=unlocked();
+  if(st.lvl>u)st.lvl=u;
+  $("lvl").innerHTML=t().lv.map((n,i)=>`<option value="${i}"${i>u?" disabled":""}>${esc(n)}${i>u?esc(t().locked):""}</option>`).join("");
+  $("lvl").value=st.lvl;
+  $("unlock").textContent=u<2&&st.lvl===u?t().unlock(u+2):"";
+}
+function renderRec(){
+  const mine=sessions.filter(x=>lv(x)===st.lvl);
+  const best=mine.reduce((b,x)=>!b||x.t<b.t?x:b,null);
+  const perfect=mine.filter(x=>x.err===0).reduce((b,x)=>!b||x.t<b.t?x:b,null);
+  const recent=mine.slice(0,5),avg=recent.length?recent.reduce((a,x)=>a+x.t,0)/recent.length:0;
+  const L=t().rec,vals=[best?fmt(best.t):"-",perfect?fmt(perfect.t):"-",avg?fmt(avg):"-",String(mine.length)];
+  const rec=vals.map((v,i)=>`<div class="stick"><b>${esc(v)}</b><span>${esc(L[i])}</span></div>`).join("");
+  $("recS").innerHTML=rec;$("recE").innerHTML=rec;
+  // Classement : les 5 meilleures sessions du niveau choisi dans les onglets
+  if(board===null)board=st.lvl;
+  const top=sessions.filter(x=>lv(x)===board).sort((a,b)=>a.t-b.t).slice(0,5);
+  const li=top.map((x,i)=>`<li class="${i===0?"best":""}"><span class="rk">${i+1}</span><span>${esc(fmt(x.t))}</span><span>${esc(t().err(x.err))}</span><span class="d">${esc(when(x.at))}</span></li>`).join("")||`<li><span class="d">${esc(t().none)}</span></li>`;
+  const tabs=[0,1,2].map(i=>`<button role="tab" data-b="${i}" aria-selected="${i===board}">${esc(t().lvShort(i+1))}</button>`).join("");
+  $("tabsS").innerHTML=tabs;$("tabsE").innerHTML=tabs;
+  $("histS").innerHTML=li;$("hist").innerHTML=li;
+}
+
+// ---------- Jeu
+function distractors(c,[LI,LVv,LF]){
+  const out=new Map(),good=rom(c);
+  const tryAdd=x=>{const r=rom(x);if(r!==good&&!out.has(r))out.set(r,x)};
+  const muts=[];
+  for(const i of near(GI,c[0]))muts.push([i,c[1],c[2],LI.includes(i)]);
+  for(const v of near(GV,c[1]))muts.push([c[0],v,c[2],LVv.includes(v)]);
+  if(LF.length>1)for(const f of near(GF,c[2]))muts.push([c[0],c[1],f,LF.includes(f)]);
+  for(const m of [...shuf(muts.filter(m=>m[3])),...shuf(muts.filter(m=>!m[3]))]){if(out.size>=2)break;tryAdd(m.slice(0,3))}
+  while(out.size<2)tryAdd([pick(LI),pick(LVv),pick(LF)]);
+  return [...out.values()];
+}
+function wordDistr(r){
+  const out=new Set();
+  for(const [a,b] of SUBS)for(const [x,y] of [[a,b],[b,a]]){
+    const re=new RegExp(x,"g");let m;
+    while((m=re.exec(r))){out.add(r.slice(0,m.index)+y.replace("(?<!n)","")+r.slice(m.index+m[0].length));if(!m[0].length)re.lastIndex++}
+  }
+  out.delete(r);
+  // ecarte les graphies impossibles (ee, oo, ng en debut de mot...)
+  const ok=[...out].filter(x=>!/ee|oo|uu|aa|ii|^ng|eoeo|eue|eoe(?!u)|oeu|aeo|aeu|bp|pb|dt|td|gk|kg|jch|chj|(.)\1\1/.test(x)&&!WORDS.some(w=>w[1]===x));
+  const d=shuf(ok).slice(0,2);
+  while(d.length<2){const x=pick(WORDS)[1];if(x!==r&&!d.includes(x))d.push(x)}
+  return d;
+}
+let ses=null,q=null,first=true,done=false,timer=0,tick=0,shownAt=0,pausedAt=0,lastEnd=null;
+// jamais deux fois la meme syllabe ou le meme mot dans une session
+function makeQ(){
+  if(st.lvl===2){
+    let w;do{w=pick(WORDS)}while(ses.seen.has(w[0]));
+    return {key:w[0],text:w[0],r:w[1],hint:()=>w[0]+" : "+meaning(w),opts:shuf([w[1],...wordDistr(w[1])])};
+  }
+  const L=LV[st.lvl];let c;
+  do{c=[pick(L[0]),pick(L[1]),pick(L[2])]}while(ses.seen.has(syl(...c)));
+  const x=syl(...c),[i,v,f]=c;
+  return {key:x,text:x,r:rom(c),hint:()=>JI[i]+" + "+JV[v]+(f?" + "+JF[f]:"")+" = "+x,opts:shuf([rom(c),...distractors(c,L).map(rom)])};
+}
+function screen(id){for(const x of ["start","play","end"])$(x).hidden=x!==id}
+function startSession(){
+  ses={n:0,ms:0,err:0,seen:new Set(),cards:[]};pausedAt=0;lastEnd=null;
+  screen("play");show();
+  clearInterval(tick);tick=setInterval(()=>{if(!done&&shownAt&&!pausedAt)$("chrono").textContent=fmt(ses.ms+performance.now()-shownAt)},100);
+}
+function show(){
+  clearTimeout(timer);
+  if(!ses||$("play").hidden)return;
+  if(ses.n>=N)return finish();
+  q=makeQ();ses.seen.add(q.key);first=true;done=false;
+  $("count").textContent=t().card(ses.n+1,N);
+  $("prog").firstElementChild.style.width=(ses.n/N*100)+"%";
+  const card=$("card");card.textContent=q.text;card.className="stick"+(q.text.length>1?" word":"");card.style.setProperty("--n",q.text.length);
+  $("hint").textContent="";$("next").className="";
+  $("opts").innerHTML=q.opts.map(o=>`<button data-r="${o}">${o}</button>`).join("");
+  mood("tigP","calm");talk("bubP","읽어 봐!",()=>t().read);
+  shownAt=performance.now();
+}
+function showEnd(e){
+  $("rTime").innerHTML=`${esc(fmt(e.s.t))} <small>${esc(t().err(e.s.err))}${e.s.err?" (+"+e.s.err*5+" s)":""}</small>`;
+  $("rVerdict").textContent=(!e.best?t().first:e.s.t<e.best.t?t().better(fmt(e.best.t-e.s.t)):t().beat(fmt(e.best.t)))+(e.up?t().unlocked(e.up+1):"");
+  const nx=e.s.lvl+1,nb=$("nextLvl");
+  nb.hidden=nx>2;nb.disabled=nx>unlocked();
+  nb.textContent=nb.disabled?t().lockedNext(nx+1):t().goNext(nx+1);
+}
+function finish(){
+  clearInterval(tick);
+  const prev=sessions.filter(x=>lv(x)===st.lvl);const u0=unlocked();
+  const best=prev.reduce((b,x)=>!b||x.t<b.t?x:b,null);
+  const s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:2,at:Date.now(),day:ymd(Date.now()),lvl:st.lvl,pen:true,ms:Math.round(ses.ms),t:Math.round(ses.ms),err:ses.err,n:N,cards:ses.cards};
+  $("prog").firstElementChild.style.width="100%";
+  const rec=best&&s.t<best.t;
+  mood("tigE",rec||!best?"party":s.err?"calm":"happy");
+  talk("bubE",rec?"신기록!":s.err===0?"완벽해요!":"수고했어요!",rec?()=>t().record:s.err===0?()=>t().perfect:()=>t().good);
+  screen("end");store(s);
+  const u1=unlocked();
+  lastEnd={s,best,up:u1>u0?u1:0};
+  if(u1>u0){mood("tigE","party");talk("bubE","레벨 업!",()=>t().lvup(u1+1))}
+  renderLvl();showEnd(lastEnd);
+  if(s.err===0)requestAnimationFrame(burst);
+}
+let voice=null;
+const S=window.speechSynthesis;
+function findVoice(){if(!S)return;const ko=S.getVoices().filter(v=>/^ko/i.test(v.lang));voice=ko.find(v=>/yuna|premium|enhanced/i.test(v.name))||ko[0]||null}
+if(S){findVoice();S.addEventListener?.("voiceschanged",findVoice)}
+function say(x,cb){
+  if(!S){cb&&cb();return}
+  S.cancel();const u=new SpeechSynthesisUtterance(x);u.lang="ko-KR";if(voice)u.voice=voice;u.rate=.8;
+  let fired=false;const end=()=>{if(!fired){fired=true;cb&&cb()}};
+  u.onend=end;u.onerror=end;setTimeout(end,2500);S.speak(u);
+}
+// Explosion d'etoiles, de coeurs et de paillettes pour une session sans faute
+function burst(){
+  const box=$("fx"),r=$("rTime").getBoundingClientRect(),cx=innerWidth/2,cy=Math.max(120,r.top);
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const shapes=soft()?["♥","✿","★","✦","♡","•"]:["★","✦","✧","♥","✿","•"];
+  const cols=soft()?["#ff8fab","#ffb3c6","#ffd6a5","#b5e48c","#a0c4ff","#cdb4db"]:["#ffd84d","#ff6b6b","#4cc373","#6cc4ff","#ff9eb5","#ffa53d"];
+  const wave=(n,delay)=>setTimeout(()=>{for(let i=0;i<n;i++){
+    const e=document.createElement("span");e.textContent=pick(shapes);e.style.color=pick(cols);e.style.fontSize=(14+Math.random()*22)+"px";
+    box.appendChild(e);
+    const a=Math.random()*Math.PI*2,d=90+Math.random()*Math.min(260,innerWidth*.6),dx=Math.cos(a)*d,dy=Math.sin(a)*d*0.8,rot=(Math.random()-.5)*720,dur=1300+Math.random()*1100;
+    const from=`translate(${cx}px,${cy}px) translate(-50%,-50%) scale(.3)`;
+    const kf=still?[{transform:`translate(${cx+dx}px,${cy+dy}px) scale(1)`,opacity:0},{transform:`translate(${cx+dx}px,${cy+dy}px) scale(1)`,opacity:1,offset:.3},{transform:`translate(${cx+dx}px,${cy+dy}px) scale(1)`,opacity:0}]
+      :[{transform:from,opacity:1},{transform:`translate(${cx+dx}px,${cy+dy}px) translate(-50%,-50%) rotate(${rot/2}deg) scale(1.1)`,opacity:1,offset:.45},{transform:`translate(${cx+dx*1.1}px,${cy+dy+160}px) translate(-50%,-50%) rotate(${rot}deg) scale(.8)`,opacity:0}];
+    const an=e.animate(kf,{duration:dur,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"});
+    an.onfinish=()=>e.remove();
+  }},delay);
+  wave(46,0);wave(34,350);wave(24,750);
+}
+function penalty(){
+  const p=document.createElement("span");p.className="pen";p.textContent="+5 s";
+  document.querySelector("#play .cw").appendChild(p);setTimeout(()=>p.remove(),1100);
+  const c=$("chrono");c.classList.remove("flash");void c.offsetWidth;c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),1000);
+  c.textContent=fmt(ses.ms+performance.now()-shownAt);
+}
+$("opts").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.disabled||done)return;
+  if(b.dataset.r===q.r){
+    const d=performance.now()-shownAt;
+    done=true;b.className="yes";ses.ms+=d;ses.n++;
+    ses.cards.push({s:q.text,r:q.r,ms:Math.round(d),ok:first});
+    $("chrono").textContent=fmt(ses.ms);
+    for(const x of $("opts").children)x.disabled=true;
+    $("hint").textContent=q.hint();
+    $("card").classList.add("good","pop");{const k=Math.random()*YES_KO.length|0;talk("bubP",YES_KO[k],()=>t().yes[k])}mood("tigP","happy");$("next").className="show";
+    $("prog").firstElementChild.style.width=(ses.n/N*100)+"%";
+    say(q.text,()=>{timer=setTimeout(show,900)});
+  }else{
+    first=false;ses.err++;ses.ms+=5000;penalty();b.className="no";b.disabled=true;
+    {const k=Math.random()*NO_KO.length|0;talk("bubP",NO_KO[k],()=>t().no[k])}mood("tigP","oops");
+  }
+});
+$("card").addEventListener("click",()=>{if(done){clearTimeout(timer);say(q.text,()=>{timer=setTimeout(show,900)})}});
+// Le chrono se met en pause si l'appli passe en arriere-plan
+document.addEventListener("visibilitychange",()=>{
+  if(!ses||done||$("play").hidden)return;
+  if(document.hidden)pausedAt=performance.now();
+  else if(pausedAt){shownAt+=performance.now()-pausedAt;pausedAt=0}
+});
+$("next").addEventListener("click",show);
+for(const id of ["tabsS","tabsE"])$(id).addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(b){board=+b.dataset.b;renderRec()}});
+// Abandon : retour a l'accueil, la partie n'est pas enregistree
+$("quit").addEventListener("click",()=>{clearInterval(tick);clearTimeout(timer);if(S)S.cancel();ses=null;q=null;done=true;shownAt=0;pausedAt=0;renderLvl();renderRec();screen("start");$("go").focus()});
+$("go").addEventListener("click",startSession);
+$("again").addEventListener("click",startSession);
+$("nextLvl").addEventListener("click",()=>{if(st.lvl<2&&st.lvl+1<=unlocked()){st.lvl++;board=st.lvl;saveSt();renderLvl();renderRec();startSession()}});
+$("lvl").addEventListener("change",e=>{st.lvl=+e.target.value;board=st.lvl;saveSt();renderLvl();renderRec();if(!$("play").hidden){clearInterval(tick);screen("start")}});
+// Reglages
+const sheet=$("sheet");
+$("gear").addEventListener("click",()=>{$("confirm").hidden=true;$("resetMsg").textContent="";$("ioMsg").textContent="";sheet.hidden=false;$("lang").focus()});
+$("close").addEventListener("click",()=>{sheet.hidden=true;$("gear").focus()});
+sheet.addEventListener("click",e=>{if(e.target===sheet)sheet.hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sheet.hidden)sheet.hidden=true});
+$("lang").addEventListener("change",e=>{st.lang=e.target.value;saveSt();applyLang()});
+$("skin").addEventListener("change",e=>{st.skin=e.target.value;saveSt();applySkin()});
+$("resetBtn").addEventListener("click",()=>{$("resetMsg").textContent="";$("confirm").hidden=false});
+$("resetNo").addEventListener("click",()=>{$("confirm").hidden=true});
+$("resetYes").addEventListener("click",resetAll);
+// Sauvegarde : export (partage iOS ou telechargement) et import d'un fichier JSON
+function ioMsg(k,bad,...a){const v=t()[k];$("ioMsg").textContent=typeof v==="function"?v(...a):v;$("ioMsg").className=bad?"bad":""}
+$("exportBtn").addEventListener("click",async()=>{
+  const data=JSON.stringify({app:"hangeul-jeu",v:1,exportedAt:Date.now(),settings:{lang:st.lang,skin:st.skin,lvl:st.lvl},sessions:sessions.map(({t,...x})=>x)});
+  const name="hangugame-sauvegarde-"+ymd(Date.now())+".json";
+  const file=new File([data],name,{type:"application/json"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});ioMsg("exported");return}}
+  catch(e){if(e&&e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);ioMsg("exported");
+});
+$("importBtn").addEventListener("click",()=>$("importFile").click());
+$("importFile").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.sessions))throw 0;
+    st.resetAt=0;saveSt();const n=merge(d.sessions);saveLocal();ioMsg("imported",false,Math.max(0,n));
+  }catch(err){ioMsg("importBad",true)}
+});
+// Demande a iOS de ne pas effacer le stockage, et mode hors ligne
+try{navigator.storage?.persist?.()}catch(e){}
+if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+talk("bubE","끝!",()=>t().done);
+applySkin();applyLang();screen("start");
+}
+</script>
+</body>
+</html>
