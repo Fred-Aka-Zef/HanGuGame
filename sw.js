@@ -1,6 +1,6 @@
 // Mode hors ligne : la page et ses fichiers sont gardes en cache.
 // Changer VERSION a chaque mise a jour du jeu pour que les telephones la recuperent.
-const VERSION = "hangugame-v5";
+const VERSION = "hangugame-v6";
 const FILES = ["./", "index.html", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "favicon.png"];
 
 self.addEventListener("install", e => {

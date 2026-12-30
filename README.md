@@ -19,3 +19,7 @@ Les temps sont gardés sur le téléphone. Réglages > Exporter permet d'en fair
 ## Mise à jour
 
 Après chaque modification de `index.html`, changer `VERSION` dans `sw.js` pour que les téléphones récupèrent la nouvelle version.
+
+## Sons
+
+Les sons de `audio/` sont générés sur Mac avec [MeloTTS](https://huggingface.co/myshell-ai/MeloTTS-Korean) (licence MIT) par `tools/make-audio-melotts.py`. Après une nouvelle génération, changer aussi `SNDV` dans `index.html`.

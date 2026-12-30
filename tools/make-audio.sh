@@ -1,6 +1,7 @@
 #!/bin/bash
 # Genere les sons du jeu avec la voix coreenne du Mac (a lancer sur macOS).
 # Usage : bash tools/make-audio.sh   (depuis la racine du depot)
+# Ancienne methode : les sons du jeu viennent maintenant de tools/make-audio-melotts.py.
 set -e
 VOICE="${VOICE:-Yuna}"
 RATE="${RATE:-150}"

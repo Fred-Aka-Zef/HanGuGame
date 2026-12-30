@@ -239,7 +239,7 @@ p{font-family:system-ui,sans-serif;font-size:16px}
 <div class="two"><button class="bigb danger" id="resetYes" data-t="erase"></button><button class="bigb alt" id="resetNo" data-t="cancel"></button></div></div>
 <p id="resetMsg"></p>
 <button class="bigb" id="close" data-t="close"></button>
-<p class="note" id="ver">HanGuGame · version 5</p>
+<p class="note" id="ver">HanGuGame · version 6</p>
 </div></div>
 <script>
 {
@@ -466,7 +466,7 @@ function snd0([i,v,f]){
   return i+"."+v+"."+f;
 }
 const split=x=>[...x].map(c=>{const n=c.charCodeAt(0)-0xAC00;return [n/588|0,(n%588)/28|0,n%28]});
-// Couples que la voix Yuna enregistre a l'identique (fichiers audio egaux) : jamais proposes ensemble
+// Couples que l'ancienne voix (Yuna) enregistrait a l'identique ; gardes par prudence : jamais proposes ensemble
 const TWIN={};for(const g of ["뉘뉟","싱씽","에의","갈칼","댐땜","쇼쑈"]){const [a,...b]=split(g).map(snd0);for(const x of b)TWIN[x]=a}
 const snd1=c=>TWIN[snd0(c)]||snd0(c);
 // Faux mots proches : premiere consonne ou une voyelle changee, dans le hangeul et dans la romanisation officielle
@@ -558,8 +558,10 @@ let voice=null;
 const S=window.speechSynthesis;
 function findVoice(){if(!S)return;const ko=S.getVoices().filter(v=>/^ko/i.test(v.lang));voice=ko.find(v=>/yuna|premium|enhanced/i.test(v.name))||ko[0]||null}
 if(S){findVoice();S.addEventListener?.("voiceschanged",findVoice)}
-// Sons enregistres (audio/<code points>.m4a, voix Yuna du Mac) : ils passent meme en mode silencieux.
+// Sons enregistres (audio/<code points>.m4a, voix MeloTTS) : ils passent meme en mode silencieux.
 // Si le son manque, on revient a la voix de synthese du telephone.
+// SNDV : a changer quand les sons sont regeneres, pour que les telephones n'utilisent pas les anciens.
+const SNDV=6;
 const snd=new Audio();snd.preload="auto";snd.setAttribute("playsinline","");
 const sndName=x=>[...x].map(c=>c.codePointAt(0).toString(16)).join("_");
 function tts(x,end){
@@ -575,7 +577,7 @@ function say(x,cb){
   let fired=false,fell=false;const end=()=>{if(!fired&&id===sayId){fired=true;cb&&cb()}};
   const fall=()=>{if(!fell&&!fired&&id===sayId){fell=true;tts(x,end)}};
   snd.onended=end;snd.onerror=fall;
-  snd.src="audio/"+sndName(x)+".m4a";
+  snd.src="audio/"+sndName(x)+".m4a?v="+SNDV;
   const p=snd.play();if(p)p.catch(fall);
   setTimeout(end,3500);
 }
